@@ -1,0 +1,132 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://i.ytimg.com; base-uri 'none'; form-action 'none'">
+<title>Youtube Download</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--red:#ff424b;--muted:#aaaab1}body{margin:0;background:#222224;color:#f6f6f7;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header,nav,.line,button,label,.field,.split,article,.controls{display:flex;align-items:center}
+header{background:#313134;padding:17px 22px;gap:20px;box-shadow:0 2px 6px #0002;position:sticky;top:0;z-index:3;flex-wrap:wrap}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select{font:inherit;color:inherit;background:transparent;border:0}
+button,select{cursor:pointer}button{justify-content:center;gap:8px;padding:8px;border-radius:6px;white-space:nowrap}button:hover{background:#ffffff10;color:white}
+.split{background:#e82c38;border-radius:7px;overflow:hidden;color:white;font-weight:600}.split button{height:39px;border-radius:0;padding:0 14px}.split button+button{border-left:1px solid #fff3;padding:0 9px}.split button:hover{background:#fff2}
+.field{background:#202023;border:1px solid #505054;border-radius:7px;height:40px;padding-left:12px;flex:1;min-width:220px;gap:7px;position:relative;color:var(--muted)}
+.field:focus-within{border-color:#ff5961}.field input{outline:none;flex:1;width:0;color:white}.field button{padding:7px}
+#history{position:absolute;top:45px;left:0;min-width:100%;width:min(440px,65vw);background:#38383d;border:1px solid #57575c;border-radius:9px;box-shadow:0 14px 36px #0006;padding:6px;max-height:300px;overflow:auto}
+#history button{width:100%;text-align:left;display:block;overflow:hidden;text-overflow:ellipsis;color:white}#history small{display:block;color:var(--muted);margin-top:5px}
+label{color:var(--muted);gap:5px;font-size:13px}select{color:white;font-weight:500;max-width:145px;padding:7px 0}#folder{color:#ddd;gap:7px}
+main{width:min(94%,1060px);margin:18px auto 40px}nav{gap:22px;border-bottom:1px solid #39393e;margin-bottom:12px}
+nav button{padding:13px 2px;color:var(--muted);border-radius:0;border-bottom:2px solid transparent}nav button:hover{background:none}.on{color:white;border-color:var(--red);font-weight:600}
+#count{margin-left:auto;color:var(--muted);font-size:13px}#search{width:132px;background:#303034;padding:7px 10px;border-radius:6px;font-size:13px}
+article{gap:16px;padding:15px 19px;background:#303033;border-bottom:1px solid #222225;min-height:84px}article:first-child{border-radius:8px 8px 0 0}article:last-child{border-radius:0 0 8px 8px}
+.thumb{position:relative;width:88px;height:54px;background:#212124;border-radius:5px;flex:none;display:grid;place-items:center;overflow:hidden;color:#bbbbc3}.thumb img{position:absolute;width:100%;height:100%;object-fit:cover}.thumb svg{width:23px;height:23px}
+.info{flex:1;min-width:0}.title,.meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title{font-weight:500;font-size:15px}.meta{color:var(--muted);font-size:13px;margin-top:6px}
+.line{justify-content:space-between;font-size:12px;color:#c7c7cf;margin-top:7px;gap:8px;font-variant-numeric:tabular-nums}.line span:last-child{white-space:nowrap}
+.track{background:#49494c;height:4px;margin-top:9px;border-radius:4px;overflow:hidden}.track div{height:100%;background:var(--red);transition:width .25s}.pulse{width:32%;animation:pulse 1.5s linear infinite}@keyframes pulse{from{transform:translateX(-100%)}to{transform:translateX(325%)}}
+.controls{gap:6px;color:#bbb}.bad,#notice{color:#ff9797;overflow-wrap:anywhere;font-size:13px;margin-top:6px}
+#empty{text-align:center;padding:11vh 0;color:var(--muted)}h2{font-size:21px;color:#f4f4f5;letter-spacing:-.4px;margin:20px 0 9px}
+.mark{display:grid;place-items:center}.mark svg{background:linear-gradient(150deg,#ff5354,#d50926);color:white;width:62px;height:62px;padding:13px;border-radius:16px;box-shadow:0 6px 18px #0002}
+#empty button{margin:22px auto;background:#363639;padding:10px 16px;color:#eee}#empty button:hover{background:#444448}
+[hidden]{display:none!important}@media(max-width:970px){header{gap:10px;padding:14px}label span,#folder span{display:none}nav{gap:15px}}
+</style>
+<header>
+<div class="split"><button id="paste"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4" fill="white" stroke="none"/><path d="M10 9l5 3-5 3z" fill="#e52b36" stroke="none"/></svg>Link einfügen</button><button id="recent" title="Letzte Links">⌄</button></div>
+<div class="field"><svg viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></svg><input id="url" aria-label="YouTube-Link" placeholder="Link einfügen und direkt laden" spellcheck="false" autocomplete="off"><button id="add" title="Download starten">↵</button><div id="history" hidden></div></div>
+<label><span>Format</span><select id="format" aria-label="Format"><option value="video">Video · MP4</option><option value="mp">Audio · MP3</option><option value="audio">Audio · M4A</option></select></label>
+<label><span>Qualität</span><select id="quality" aria-label="Qualität"></select></label>
+<button id="folder" title="Downloads öffnen"><svg viewBox="0 0 24 24"><path d="M2 7V5q0-2 2-2h6l3 3h7q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7zm0 2h20"/></svg><span>Downloads</span></button>
+</header>
+<main><div id="notice" role="status"></div>
+<nav><button class="on">Alle</button><button>Video</button><button>Audio</button><button>Aktiv</button><button>Fertig</button><span id="count"></span><input id="search" type="search" placeholder="Suchen" aria-label="Downloads durchsuchen"></nav>
+<div id="list"></div>
+<div id="empty"><div class="mark"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2q0 3 3 3h10q3 0 3-3v-2" stroke-width="2.4"/></svg></div>
+<h2>Dein erster Download</h2><div id="help">Format wählen und Link einfügen. Bis zu drei Downloads laufen gleichzeitig.</div><button id="first">Link aus der Zwischenablage einfügen</button></div></main>
+<script>
+const $=id=>document.getElementById(id),send=s=>window.webkit.messageHandlers.drop.postMessage(s);
+const slots=[null,null,null],formats={video:['2160','1440','1080','720','480','360'],mp:['mp320','mp256','mp192','mp128'],audio:['audio']};
+let rows=[],filter='Alle',ready=false,settings={video:'1080',mp:'mp192',audio:'audio'},timer;
+function type(m){return m==='audio'?'audio':m.startsWith('mp')?'mp':'video'}
+function quality(m){return m==='audio'?'Beste verfügbar':m.startsWith('mp')?m.slice(2)+' kbit/s':m==='2160'?'bis 4K':'bis '+m+'p'}
+function options(){let f=$('format').value;$('quality').replaceChildren(...formats[f].map(m=>new Option(quality(m),m)));$('quality').value=settings[f]}
+function save(){send('save:'+JSON.stringify({settings,format:$('format').value,items:rows.filter(r=>r.state==='done').slice(0,200).map(({id,mode,title,by,time,res,file})=>({id,mode,title,by,time,res,file}))}))}
+$('format').onchange=()=>{options();save()};$('quality').onchange=()=>{settings[$('format').value]=$('quality').value;save()};
+function parse(s){
+ try{let u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s),host=u.hostname.replace(/^www\./,''),a=u.pathname.split('/'),v;
+ if(u.username||u.password||u.port)return;
+ if(host==='youtu.be')v=a[1];else if(['youtube.com','m.youtube.com','music.youtube.com','youtube-nocookie.com'].includes(host))v=a[1]==='watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(a[1])?a[2]:'';
+ if(/^[\w-]{11}$/.test(v||''))return v}catch{}
+}
+function notice(s){clearTimeout(timer);$('notice').textContent=s;timer=setTimeout(()=>$('notice').textContent='',5500)}
+function active(r){return ['run','wait'].includes(r.state)}
+function enqueue(value){
+ $('history').hidden=true;let mode=$('quality').value,added=0,bad=0,dup=0;
+ for(let s of value.trim().split(/\s+/)){let id=parse(s);if(!id){bad++;continue}
+ if(rows.some(r=>r.id===id&&r.mode===mode&&active(r))){dup++;continue}
+ rows.unshift({id,mode,state:'wait'});added++}
+ if(added){$('url').value='';$('search').value='';$('url').focus();document.querySelector('nav button').click();pump()}
+ notice(bad?'Bitte einen gültigen YouTube-Link einfügen.':dup?'Dieser Download läuft bereits.':'');
+}
+$('url').onpaste=e=>{e.preventDefault();enqueue(e.clipboardData.getData('text/plain'))};
+$('url').onkeydown=e=>{if(e.key==='Enter')enqueue(e.target.value);if(e.key==='Escape')$('history').hidden=true};
+$('paste').onclick=$('first').onclick=()=>send('paste');$('folder').onclick=()=>send('folder');$('add').onclick=()=>enqueue($('url').value);
+function el(parent,tag,cl,text){let e=document.createElement(tag);e.className=cl;if(text)e.textContent=text;parent.append(e);return e}
+$('recent').onclick=()=>{let h=$('history');h.hidden=!h.hidden;h.replaceChildren();let ids=new Set();
+ for(let r of rows){if(ids.has(r.id))continue;ids.add(r.id);let b=el(h,'button','',r.title||r.id);el(b,'small','','youtu.be/'+r.id);b.onclick=()=>enqueue('https://youtu.be/'+r.id);if(ids.size===12)break}
+ if(!ids.size)el(h,'button','','Noch keine Links').onclick=()=>{$('url').focus();h.hidden=true}
+};
+document.addEventListener('click',e=>{if(!e.target.closest('#recent,#history'))$('history').hidden=true});
+function pump(){
+ for(let n=0;n<3;n++){
+ if(slots[n]||(!ready&&slots.some(Boolean)))continue;
+ let r=rows.slice().reverse().find(x=>x.state==='wait');if(!r)break;
+ slots[n]=r;Object.assign(r,{state:'run',n,stage:'Vorbereitung …',p:0,stats:'',err:'',file:''});send(n+'|'+r.mode+':'+r.id)
+ }render()
+}
+function action(parent,label,txt,fn){let b=el(parent,'button','',txt);b.title=label;b.setAttribute('aria-label',label);b.onclick=fn}
+function update(r){
+ if(!r.dom)return;
+ let d=r.dom,m=r.mode;
+ d.title.textContent=r.title||'youtu.be/'+r.id;d.title.title=d.title.textContent;
+ d.meta.textContent=[r.time,type(m)==='video'?'MP4':m==='audio'?'M4A':'MP3',r.res&&type(m)==='video'?r.res+'p':quality(m),r.by].filter(Boolean).join('  ·  ');
+ if(r.state==='run'){d.stage.textContent=r.stage;d.stats.textContent=r.stats;d.bar.className=r.p?'':'pulse';d.bar.style.width=r.p?r.p+'%':''}
+}
+function row(r){
+ let a=document.createElement('article'),thumb=el(a,'div','thumb',type(r.mode)==='video'?'▶':'♫');
+ let img=el(thumb,'img','');img.alt='';img.loading='lazy';img.onerror=()=>img.remove();img.src='https://i.ytimg.com/vi/'+r.id+'/mqdefault.jpg';
+ let info=el(a,'div','info'),d=r.dom={title:el(info,'div','title'),meta:el(info,'div','meta')},c=el(a,'div','controls');
+ if(r.state==='run'){
+ d.bar=el(el(info,'div','track'),'div','');let line=el(info,'div','line');d.stage=el(line,'span','');d.stats=el(line,'span','');
+ action(c,'Download abbrechen','Abbrechen',()=>send(r.n+'|stop'))
+ }else{
+ if(r.state==='done')action(c,'Im Finder zeigen','Im Finder zeigen',()=>send('reveal:'+r.file));
+ else if(r.state==='wait')el(c,'span','','Wartet');
+ else{el(info,'div','bad',r.state==='stop'?'Abgebrochen':r.err||'Download fehlgeschlagen');action(c,'Erneut laden','Erneut laden',()=>{if(rows.some(x=>x.id===r.id&&x.mode===r.mode&&active(x)))return notice('Dieser Download läuft bereits.');r.state='wait';pump()})}
+ action(c,'Nur aus der Liste entfernen','✕',()=>{rows=rows.filter(x=>x!==r);save();render()})
+ }
+ update(r);return a
+}
+function render(){
+ let q=$('search').value.toLowerCase(),visible=rows.filter(r=>(filter==='Alle'||filter==='Aktiv'&&active(r)||filter==='Fertig'&&r.state==='done'||filter==='Video'&&type(r.mode)==='video'||filter==='Audio'&&type(r.mode)!=='video')&&[r.id,r.title,r.by].join(' ').toLowerCase().includes(q));
+ $('list').replaceChildren(...visible.map(row));$('count').textContent=visible.length+(visible.length===1?' Element':' Elemente');
+ $('empty').hidden=!!visible.length;document.querySelector('h2').textContent=rows.length?'Keine passenden Downloads':'Dein erster Download';$('help').hidden=!!rows.length;$('first').hidden=!!rows.length;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelector('.on').classList.remove('on');b.classList.add('on');filter=b.textContent;render()});$('search').oninput=render;
+function receive(msg){
+ if(msg.startsWith('PASTE'))return enqueue(msg.slice(5));
+ if(msg.startsWith('HISTORY')){
+ try{let data=JSON.parse(msg.slice(7));if(data.settings){settings=data.settings;$('format').value=data.format;options()}
+ for(let item of data.items||[])if(/^[\w-]{11}$/.test(item.id))rows.push({...item,state:'done'})}catch{}render();return}
+ let n=Number(msg[0]),r=slots[n];if(!r)return;
+ let line=msg.slice(2),[k,v,speed,eta,size,vc,ac]=line.split('|').map(v=>v.trim());
+ if(['DONE','FAIL','STOP'].includes(k)){
+ slots[n]=null;r.state=k==='STOP'?'stop':k==='DONE'&&r.file?'done':'fail';save();pump();return}
+ if(k==='STEP'){r.stage=v;r.stats='';r.p=0;if(!ready&&v.startsWith('Video wird')){ready=true;pump()}}
+ else if(['TITLE','FILE','BY','RES','TIME'].includes(k)){
+ let val=line.slice(k.length+1);if(val!=='NA'){try{val=JSON.parse(val)}catch{}r[k.toLowerCase()]=String(val)}
+ }else if(k==='PROG'){
+ r.stage=vc==='none'?'Audiospur':ac==='none'?'Videospur':'Download';r.p=parseFloat(v)||0;
+ r.stats=[size,speed,/^[0-9:]+$/.test(eta)?'noch '+eta:'',v].filter(x=>x&&/\d/.test(x)).join('  ·  ');
+ }else if(line.trim())r.err=line.slice(0,450);
+ update(r)
+}
+options();render();send('load');
+</script></html>
